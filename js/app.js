@@ -588,7 +588,7 @@ function fxData(v,r,fx){
     if(mode==='tiers'&&b&&b.outils&&b.outils.length)rows.push(['Outillage',b.outils.join(' · ')]);
     if(mode==='tiers'&&b&&b.validation)rows.push(['Résultat attendu',[].concat(b.validation).join(' ')]);
     if(mode==='tiers'&&b&&b.effacement)rows.push(['Effacement au K7',b.effacement]);
-    cases.push({code:f.code,titre:(b?b.titre:f.titre)||'',warn:(mode==='tiers'&&b)?(b.avertissement||''):'',steps:steps,tests:tests,rows:rows});
+    cases.push({code:f.code,titre:(b?b.titre:f.titre)||'',module:(f.modules||[]).join(' · '),signif:(b&&b.signification)?b.signification:'',symp:(b&&b.symptomes)?[].concat(b.symptomes).join(' '):'',warn:(mode==='tiers'&&b)?(b.avertissement||''):'',steps:steps,tests:tests,rows:rows});
   });
   var notes=[];
   notes.push([mode==='moi'?'Essai routier':'Essai après intervention',fx.essai||'-']);
@@ -601,6 +601,7 @@ function fxData(v,r,fx){
     meta: meta, cases: cases, notes: notes,
     checkFinal: mode==='tiers'?'Défaut effacé au K7 et absent à la relecture après essai.':'',
     lines: mode==='tiers'?4:0,
+    by: 'Réalisé par Lesouiri7 - 0745239087',
     sign: 'Fait le '+(fx.date||''),
     foot: 'Établi avec K7 Atelier - '+(mode==='moi'?'document remis au client':'GARAGE : ce document se suit sans l application, cocher les cases au fur et à mesure.')
   };
@@ -645,7 +646,7 @@ function fxPrint(v,r,fx){
      '<div><b>Codes effacés et relus</b> '+esc(fx.codes||'—')+'</div>'+
      (fx.observations?'<div><b>Observations</b><br>'+esc(fx.observations).replace(/\n/g,'<br>')+'</div>':'')+
      (mode==='moi'&&fx.garantie?'<div><b>Garantie</b> '+esc(fx.garantie)+'</div>':'')+'</div>';
-  h+='<div class="pr-sign"><div>Fait à ...................., le '+esc(fx.date||'')+'</div><div>Signature</div><div>'+(mode==='moi'?"Cachet de l'atelier":'Pour le garage')+'</div></div>';
+  h+='<div class="pr-sign"><div>Fait à ...................., le '+esc(fx.date||'')+'</div><div>Réalisé par Lesouiri7 · 0745239087</div><div>'+(mode==='moi'?"Cachet de l'atelier":'Pour le garage')+'</div></div>';
   h+='<div class="pr-foot">Établi avec K7 Atelier · '+(mode==='moi'?'Document remis au client':'Document remis au garage ou au propriétaire')+'</div></div>';
   const area=document.getElementById('print-area');
   area.innerHTML=h;
