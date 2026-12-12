@@ -6,8 +6,9 @@
 #st.ok{background:#0a6b3d}#st.ko{background:#8a1c14}
 iframe{width:100%;height:calc(100vh - 60px);border:0;background:#fff}</style></head><body>
 <div id="st">En attente du chargement…</div>
-<iframe id="fr" src="./index.html#/rapport/vtest/rtest"></iframe>
+<iframe id="fr" src="./index.html?v=4#/rapport/vtest/rtest"></iframe>
 <script>
+try{if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});});}}catch(e){}
 const st=document.getElementById('st');
 function say(t,cls){st.textContent=t;st.className=cls||'';}
 const state={vehicles:[{id:'vtest',marque:'Renault',modele:'Modus',annee:'2008',vin:'VF1JP0HF639945624',odo:'194737',
