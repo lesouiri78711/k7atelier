@@ -574,8 +574,11 @@ function fxData(v,r,fx){
   r.faults.forEach(function(f){
     var k=norm(f.code);var it=fx.items[k]||{};if(!it.inc)return;
     var b=BASE[k]||null;
-    var steps=[];
-    if(mode==='tiers'&&b&&b.etapes){b.etapes.forEach(function(st){steps.push({t:st.titre||'',d:st.detail||''});});}
+    var steps=[],tests=[];
+    if(mode==='tiers'){
+      if(b&&b.etapes){b.etapes.forEach(function(st){steps.push({t:st.titre||'',d:st.detail||'',o:'',a:''});});}
+      if(b&&b.tests){b.tests.forEach(function(ts){tests.push({n:ts.nom||'',p:ts.procedure||'',o:ts.outil||'',a:ts.attendu||''});});}
+    }
     var rows=[];
     if(mode==='moi'){rows.push(['Action réalisée',it.action||'-']);}
     else if(it.action){rows.push(['Remarques',it.action]);}
@@ -583,10 +586,9 @@ function fxData(v,r,fx){
     rows.push([mode==='moi'?'Temps passé':'Temps estimé',it.temps||((b&&b.temps_min)?b.temps_min+' min':'-')]);
     if(it.prix)rows.push([mode==='moi'?'Coût':'Coût estimé',it.prix]);
     if(mode==='tiers'&&b&&b.outils&&b.outils.length)rows.push(['Outillage',b.outils.join(' · ')]);
-    if(mode==='tiers'&&b&&b.avertissement)rows.push(['Prudence',b.avertissement]);
-    if(mode==='tiers'&&b&&b.validation)rows.push(['Validation du résultat',[].concat(b.validation).join(' ')]);
+    if(mode==='tiers'&&b&&b.validation)rows.push(['Résultat attendu',[].concat(b.validation).join(' ')]);
     if(mode==='tiers'&&b&&b.effacement)rows.push(['Effacement au K7',b.effacement]);
-    cases.push({code:f.code,titre:(b?b.titre:f.titre)||'',steps:steps,rows:rows});
+    cases.push({code:f.code,titre:(b?b.titre:f.titre)||'',warn:(mode==='tiers'&&b)?(b.avertissement||''):'',steps:steps,tests:tests,rows:rows});
   });
   var notes=[];
   notes.push([mode==='moi'?'Essai routier':'Essai après intervention',fx.essai||'-']);
@@ -594,11 +596,13 @@ function fxData(v,r,fx){
   if(fx.observations)notes.push(['Observations',fx.observations]);
   if(mode==='moi'&&fx.garantie)notes.push(['Garantie',fx.garantie]);
   return {
-    title: mode==='moi'?"Rapport d'intervention":'Procédure de réparation à suivre',
-    subtitle: (mode==='moi'?"Intervention réalisée à l'atelier":'Marche à suivre pour un tiers')+' - '+String((v.marque||'')+' '+(v.modele||'')+(v.annee?' '+v.annee:'')),
+    title: mode==='moi'?"Rapport d'intervention":'Marche à suivre pour la réparation',
+    subtitle: (mode==='moi'?"Intervention réalisée à l'atelier":'Feuille de travail à suivre pas à pas - cocher chaque case')+' - '+String((v.marque||'')+' '+(v.modele||'')+(v.annee?' '+v.annee:'')),
     meta: meta, cases: cases, notes: notes,
+    checkFinal: mode==='tiers'?'Défaut effacé au K7 et absent à la relecture après essai.':'',
+    lines: mode==='tiers'?4:0,
     sign: 'Fait le '+(fx.date||''),
-    foot: 'Établi avec K7 Atelier - '+(mode==='moi'?'document remis au client':'document remis au garage ou au propriétaire')
+    foot: 'Établi avec K7 Atelier - '+(mode==='moi'?'document remis au client':'GARAGE : ce document se suit sans l application, cocher les cases au fur et à mesure.')
   };
 }
 function fxPrint(v,r,fx){
