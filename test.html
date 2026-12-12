@@ -22,6 +22,7 @@ function hook(){
     const w=fr.contentWindow;
     w.addEventListener('error',function(e){say('ERREUR JS dans l application : '+(e.message||'inconnue'),'ko');});
     w.print=function(){say('OK : window.print() a bien été appelé par le bouton','ok');};
+    w.fxPdfDownload=function(name,bytes){say('OK PDF : fichier '+name+', '+bytes.length+' octets, en-tête '+(String.fromCharCode(bytes[0],bytes[1],bytes[2],bytes[3],bytes[4])),'ok');};
     const d=w.document;
     if(d.getElementById('print-area')){say('Page rapport chargée, zone d impression présente. Cliquez sur « Imprimer / PDF ».','');}
     else{setTimeout(function(){ if(d.getElementById('print-area')) say('Page rapport chargée, zone d impression présente. Cliquez sur « Imprimer / PDF ».','');
