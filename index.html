@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=8534493c-3594-45e3-a37b-b57e8fa9274f
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<title>K7 Atelier — diagnostic et réparation</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">K7</span>
+    <div>
+      <h1>Atelier</h1>
+      <p id="ctx">Diagnostic et réparation</p>
+    </div>
+  </div>
+  <button id="btn-menu" class="icon-btn" aria-label="Menu">☰</button>
+</header>
+
+<main id="app"></main>
+
+<nav class="tabbar">
+  <a href="#/garage" data-tab="garage"><span>🚗</span>Garage</a>
+  <a href="#/defauts" data-tab="defauts"><span>🔧</span>Défauts</a>
+  <a href="#/guide" data-tab="guide"><span>📘</span>Guide</a>
+  <a href="#/plus" data-tab="plus"><span>⚙️</span>Plus</a>
+</nav>
+
+<div id="sheet" class="sheet" hidden>
+  <div class="sheet-inner">
+    <h2>Importer un rapport K7</h2>
+    <p class="muted">Choisissez le PDF exporté par la valise. L'analyse se fait sur le téléphone, rien n'est envoyé.</p>
+    <label class="drop">
+      <input type="file" id="file-input" accept="application/pdf,.pdf" multiple>
+      <strong>Choisir un ou plusieurs PDF</strong>
+      <span class="muted">Rapport « Pré-réparation » du Kingbolen</span>
+    </label>
+    <div id="import-status" class="muted"></div>
+    <button class="btn ghost" id="btn-close-sheet">Fermer</button>
+  </div>
+</div>
+
+<script src="js/pdf.min.js"></script>
+<script src="data/defauts.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html><script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="8534493c-3594-45e3-a37b-b57e8fa9274f" data-app-host="app.netlify.com" data-account-tier="free"></script>
