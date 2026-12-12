@@ -137,3 +137,19 @@ hr{border:0;border-top:1px solid var(--line);margin:16px 0}
   .pr-foot{margin-top:16px;font-size:7.5pt;color:#666;border-top:1px solid #bbb;padding-top:6px}
   @page{margin:14mm}
 }
+
+/* --- Marche a suivre (rapport tiers) --- */
+.fx-proc{margin:10px 0 4px;padding:12px 14px;border-left:3px solid #c9a227;background:rgba(201,162,39,.07);border-radius:8px}
+.fx-proc-h{font-weight:700;font-size:.92rem;letter-spacing:.04em;text-transform:uppercase;color:#8a6d1f;margin-bottom:8px}
+.fx-steps{margin:0;padding-left:20px}
+.fx-steps li{margin:0 0 10px;line-height:1.45}
+.fx-steps li strong{display:block;font-weight:700}
+.fx-steps li span{display:block;margin-top:2px;opacity:.9}
+.pr-case{margin:0 0 14px;padding:10px 12px;border:1px solid #d8d2c4;border-radius:6px;page-break-inside:avoid}
+.pr-case-h{font-weight:700;font-size:11pt;margin-bottom:6px}
+.pr-code{display:inline-block;background:#123;color:#fff;border-radius:4px;padding:1px 6px;font-size:9pt;margin-right:4px}
+.pr-steps{margin:4px 0 8px;padding-left:18px;font-size:9.5pt}
+.pr-steps li{margin-bottom:4px;line-height:1.35}
+.pr-line{margin:3px 0;font-size:9pt;line-height:1.35}
+.pr-warn{margin:6px 0;padding:6px 8px;border-left:3px solid #b3261e;background:#fdf3f2;font-size:9pt;line-height:1.35;border-radius:4px}
+;
