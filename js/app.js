@@ -536,7 +536,6 @@ function viewRapport(vid,rid){
      '</div>';
   h+='<button class="btn" id="fx-save">Enregistrer</button>'+
      '<button class="btn" id="fx-pdf" style="margin-top:10px">Télécharger le PDF</button>'+
-     '<button class="btn ghost" id="fx-print" style="margin-top:10px">Imprimer</button>'+
      '<button class="btn ghost" id="fx-back" style="margin-top:10px">Retour au véhicule</button>'+
      '';
   app.innerHTML=h;
@@ -560,7 +559,6 @@ function viewRapport(vid,rid){
     try{var bytes=window.fxPdfBuild(fxData(v,r,fx));window.fxPdfDownload(fxFileName(v),bytes);}
     catch(e){alert('Création du PDF impossible : '+(e&&e.message?e.message:e));}
   };
-  document.getElementById('fx-print').onclick=function(){fxRead(v,r,fx);save();fxPrint(v,r,fx);};
   document.getElementById('fx-back').onclick=function(){location.hash='#/vehicule/'+vid;};
 }
 function fxFileName(v){
