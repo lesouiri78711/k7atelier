@@ -482,6 +482,11 @@ function fxRead(v,r,fx){
   });
   return fx;
 }
+function fxProcHtml(b){
+  if(!b||!b.etapes||!b.etapes.length)return '<p class="small muted">Fiche méthode : décrire ici les contrôles à effectuer dans l\'ordre.</p>';
+  return '<ol class="fx-steps">'+b.etapes.map(function(st){return '<li><strong>'+esc(st&&st.titre?st.titre:st)+'</strong>'+(st&&st.detail?'<span>'+esc(st.detail)+'</span>':'')+'</li>';}).join('')+'</ol>';
+}
+function fxValidation(b){return b&&b.validation?(''+[].concat(b.validation).join(' ')):'';}
 function viewRapport(vid,rid){
   tab('garage');
   const v=veh(vid),r=rep(v,rid);
@@ -506,10 +511,18 @@ function viewRapport(vid,rid){
   r.faults.forEach(function(f){
     const k=norm(f.code);const it=fx.items[k];const b=BASE[k]||null;
     const sev=sevInfo(b?b.gravite:'');
+    var proc='';
+    if(mode==='tiers'){
+      proc='<div class="fx-proc"><div class="fx-proc-h">Marche à suivre</div>'+fxProcHtml(b)+
+        (b&&b.outils&&b.outils.length?'<p class="small muted"><b>Outillage :</b> '+esc(b.outils.join(' · '))+'</p>':'')+
+        (fxValidation(b)?'<p class="small muted"><b>Validation du résultat :</b> '+esc(fxValidation(b))+'</p>':'')+
+        (b&&b.effacement?'<p class="small muted"><b>Effacement au K7 :</b> '+esc(b.effacement)+'</p>':'')+
+        '</div>';
+    }
     h+='<div class="fx-item" data-code="'+esc(k)+'">'+
        '<label class="fx-inc-row"><input type="checkbox" class="fx-inc" '+(it.inc?'checked':'')+'>'+
        '<span><span class="code">'+esc(f.code)+'</span> <span class="chip '+sev.cls+'">'+esc(sev.lab)+'</span><br><strong>'+esc(b?b.titre:f.titre)+'</strong></span></label>'+
-       '<label class="fx-field">'+(mode==='moi'?'Action réalisée':'Procédure à suivre')+'<textarea class="fx-action" rows="3" placeholder="'+(mode==='moi'?'Ex. : capteur remplacé, code effacé, essai 15 km':'Ex. : contrôler le faisceau, remplacer, effacer puis relire après essai')+'">'+esc(it.action)+'</textarea></label>'+
+       proc+'<label class="fx-field">'+(mode==='moi'?'Action réalisée':'Remarques et adaptations')+'<textarea class="fx-action" rows="3" placeholder="'+(mode==='moi'?'Ex. : capteur remplacé, code effacé, essai 15 km':'Ex. : contrôler le faisceau, remplacer, effacer puis relire après essai')+'">'+esc(it.action)+'</textarea></label>'+
        '<label class="fx-field">'+(mode==='moi'?'Pièces remplacées':'Pièces à prévoir')+'<input class="fx-pieces" value="'+esc(it.pieces)+'"></label>'+
        '<div class="row" style="gap:8px"><label class="fx-field" style="flex:1">'+(mode==='moi'?'Temps passé':'Temps estimé')+'<input class="fx-temps" value="'+esc(it.temps)+'" placeholder="'+((b&&b.temps_min)||60)+' min"></label>'+
        '<label class="fx-field" style="flex:1">'+(mode==='moi'?'Coût':'Coût estimé')+'<input class="fx-prix" value="'+esc(it.prix)+'" placeholder="€"></label></div></div>';
@@ -533,7 +546,8 @@ function viewRapport(vid,rid){
       if(btn.dataset.mode==='tiers'){
         r.faults.forEach(function(f){
           const k=norm(f.code);const it=fx.items[k];const b=BASE[k];
-          if(it&&!it.action)it.action=fxSteps(b)||('Contrôle de '+f.code+' selon la fiche du défaut.');
+          if(it&&!it.pieces&&b&&b.pieces&&b.pieces.length)it.pieces=b.pieces.join(', ');
+          if(it&&!it.temps&&b&&b.temps_min)it.temps=b.temps_min+' min';
         });
       }
       save();viewRapport(vid,rid);
@@ -545,10 +559,22 @@ function viewRapport(vid,rid){
 }
 function fxPrint(v,r,fx){
   const mode=fx.mode;
-  let rows='';
+  let rows='';let blocks='';
   r.faults.forEach(function(f){
     const k=norm(f.code);const it=fx.items[k]||{};if(!it.inc)return;
     const b=BASE[k];
+    if(mode==='tiers'){
+      var steps=(b&&b.etapes&&b.etapes.length)?('<ol class="pr-steps">'+b.etapes.map(function(st){return '<li><b>'+esc((st&&st.titre)||'')+'</b>'+((st&&st.detail)?' '+esc(st.detail):'')+'</li>';}).join('')+'</ol>'):'<p class="pr-line">Fiche methode : controles a definir selon le constructeur.</p>';
+      blocks+='<div class="pr-case"><div class="pr-case-h"><span class="pr-code">'+esc(f.code)+'</span> '+esc(b?b.titre:f.titre)+'</div>'+steps+
+        (b&&b.outils&&b.outils.length?'<p class="pr-line"><b>Outillage :</b> '+esc(b.outils.join(' · '))+'</p>':'')+
+        '<p class="pr-line"><b>Pièces à prévoir :</b> '+esc(it.pieces||(b&&b.pieces&&b.pieces.length?b.pieces.join(', '):'—'))+' · <b>Temps estimé :</b> '+esc(it.temps||((b&&b.temps_min)?b.temps_min+' min':'—'))+(it.prix?' · <b>Coût :</b> '+esc(it.prix):'')+'</p>'+
+        (b&&b.avertissement?'<p class="pr-warn"><b>Prudence :</b> '+esc(b.avertissement)+'</p>':'')+
+        (fxValidation(b)?'<p class="pr-line"><b>Validation du résultat :</b> '+esc(fxValidation(b))+'</p>':'')+
+        (b&&b.effacement?'<p class="pr-line"><b>Effacement au K7 :</b> '+esc(b.effacement)+'</p>':'')+
+        (it.action?'<p class="pr-line"><b>Remarques :</b> '+esc(it.action).replace(/\n/g,'<br>')+'</p>':'')+
+        '</div>';
+      return;
+    }
     rows+='<tr><td class="c">'+esc(f.code)+'<div class="t">'+esc(b?b.titre:f.titre)+'</div></td>'+
       '<td>'+esc(it.action||'—').replace(/\n/g,'<br>')+'</td>'+
       '<td>'+esc(it.pieces||'—')+'</td>'+
@@ -562,7 +588,11 @@ function fxPrint(v,r,fx){
   h+='<table class="pr-meta"><tr><td><b>Véhicule</b><br>'+esc(v.marque)+' '+esc(v.modele)+'</td><td><b>Année</b><br>'+esc(v.annee||'—')+'</td><td><b>VIN</b><br>'+esc(v.vin||'—')+'</td></tr>'+
      '<tr><td><b>Kilométrage</b><br>'+esc(fx.km||v.odo||'—')+'</td><td><b>Date</b><br>'+esc(fx.date||'')+'</td><td><b>Destinataire</b><br>'+esc(fx.client||'—')+'</td></tr>'+
      '<tr><td colspan="3"><b>Rapport K7</b><br>'+esc(r.date||'—')+' — '+r.faults.length+' défaut(s) relevé(s)</td></tr></table>';
+  if(mode==='moi'){
   h+='<table class="pr-items"><thead><tr><th>Défaut</th><th>'+(mode==='moi'?'Action réalisée':'Procédure à suivre')+'</th><th>'+(mode==='moi'?'Pièces':'Pièces à prévoir')+'</th><th>Temps</th><th>Coût</th></tr></thead><tbody>'+rows+'</tbody></table>';
+  } else {
+    h+=blocks||'<p>Aucun défaut retenu dans ce rapport.</p>';
+  }
   h+='<div class="pr-notes"><div><b>'+(mode==='moi'?'Essai routier':'Essai après intervention')+'</b> '+esc(fx.essai||'—')+'</div>'+
      '<div><b>Codes effacés et relus</b> '+esc(fx.codes||'—')+'</div>'+
      (fx.observations?'<div><b>Observations</b><br>'+esc(fx.observations).replace(/\n/g,'<br>')+'</div>':'')+
