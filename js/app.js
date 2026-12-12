@@ -535,7 +535,8 @@ function viewRapport(vid,rid){
      (mode==='moi'?'<label class="fx-field">Garantie<input id="fx-gar" value="'+esc(fx.garantie)+'" placeholder="Ex. : pièce garantie 12 mois"></label>':'')+
      '</div>';
   h+='<button class="btn" id="fx-save">Enregistrer</button>'+
-     '<button class="btn ghost" id="fx-print" style="margin-top:10px">Imprimer / PDF</button>'+
+     '<button class="btn" id="fx-pdf" style="margin-top:10px">Télécharger le PDF</button>'+
+     '<button class="btn ghost" id="fx-print" style="margin-top:10px">Imprimer</button>'+
      '<button class="btn ghost" id="fx-back" style="margin-top:10px">Retour au véhicule</button>'+
      '';
   app.innerHTML=h;
@@ -554,8 +555,51 @@ function viewRapport(vid,rid){
     };
   });
   document.getElementById('fx-save').onclick=function(){fxRead(v,r,fx);save();alert('Rapport enregistré sur ce téléphone.');};
+  document.getElementById('fx-pdf').onclick=function(){
+    fxRead(v,r,fx);save();
+    try{var bytes=window.fxPdfBuild(fxData(v,r,fx));window.fxPdfDownload(fxFileName(v),bytes);}
+    catch(e){alert('Création du PDF impossible : '+(e&&e.message?e.message:e));}
+  };
   document.getElementById('fx-print').onclick=function(){fxRead(v,r,fx);save();fxPrint(v,r,fx);};
   document.getElementById('fx-back').onclick=function(){location.hash='#/vehicule/'+vid;};
+}
+function fxFileName(v){
+  var s='Rapport-K7-'+String((v.marque||'')+'-'+(v.modele||'')).replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+  return s+'.pdf';
+}
+function fxData(v,r,fx){
+  var mode=fx.mode;
+  var meta=[['Véhicule',String((v.marque||'')+' '+(v.modele||'')).trim()],['Année',v.annee||'-'],['VIN',v.vin||'-'],['Kilométrage',String(fx.km||v.odo||'-')],['Date',fx.date||''],['Destinataire',fx.client||'-'],['Rapport K7',String((r.date||'-')+' - '+r.faults.length+' défaut(s)')]];
+  var cases=[];
+  r.faults.forEach(function(f){
+    var k=norm(f.code);var it=fx.items[k]||{};if(!it.inc)return;
+    var b=BASE[k]||null;
+    var steps=[];
+    if(mode==='tiers'&&b&&b.etapes){b.etapes.forEach(function(st){steps.push({t:st.titre||'',d:st.detail||''});});}
+    var rows=[];
+    if(mode==='moi'){rows.push(['Action réalisée',it.action||'-']);}
+    else if(it.action){rows.push(['Remarques',it.action]);}
+    rows.push([mode==='moi'?'Pièces remplacées':'Pièces à prévoir',it.pieces||((b&&b.pieces&&b.pieces.length)?b.pieces.join(', '):'-')]);
+    rows.push([mode==='moi'?'Temps passé':'Temps estimé',it.temps||((b&&b.temps_min)?b.temps_min+' min':'-')]);
+    if(it.prix)rows.push([mode==='moi'?'Coût':'Coût estimé',it.prix]);
+    if(mode==='tiers'&&b&&b.outils&&b.outils.length)rows.push(['Outillage',b.outils.join(' · ')]);
+    if(mode==='tiers'&&b&&b.avertissement)rows.push(['Prudence',b.avertissement]);
+    if(mode==='tiers'&&b&&b.validation)rows.push(['Validation du résultat',[].concat(b.validation).join(' ')]);
+    if(mode==='tiers'&&b&&b.effacement)rows.push(['Effacement au K7',b.effacement]);
+    cases.push({code:f.code,titre:(b?b.titre:f.titre)||'',steps:steps,rows:rows});
+  });
+  var notes=[];
+  notes.push([mode==='moi'?'Essai routier':'Essai après intervention',fx.essai||'-']);
+  notes.push(['Codes effacés et relus',fx.codes||'-']);
+  if(fx.observations)notes.push(['Observations',fx.observations]);
+  if(mode==='moi'&&fx.garantie)notes.push(['Garantie',fx.garantie]);
+  return {
+    title: mode==='moi'?"Rapport d'intervention":'Procédure de réparation à suivre',
+    subtitle: (mode==='moi'?"Intervention réalisée à l'atelier":'Marche à suivre pour un tiers')+' - '+String((v.marque||'')+' '+(v.modele||'')+(v.annee?' '+v.annee:'')),
+    meta: meta, cases: cases, notes: notes,
+    sign: 'Fait le '+(fx.date||''),
+    foot: 'Établi avec K7 Atelier - '+(mode==='moi'?'document remis au client':'document remis au garage ou au propriétaire')
+  };
 }
 function fxPrint(v,r,fx){
   const mode=fx.mode;
