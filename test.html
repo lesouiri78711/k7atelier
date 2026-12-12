@@ -1,0 +1,34 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Test impression K7</title>
+<style>body{font:16px/1.4 system-ui;margin:0;background:#111;color:#fff}
+#st{padding:10px 14px;background:#333;font-weight:700;min-height:24px}
+#st.ok{background:#0a6b3d}#st.ko{background:#8a1c14}
+iframe{width:100%;height:calc(100vh - 60px);border:0;background:#fff}</style></head><body>
+<div id="st">En attente du chargement…</div>
+<iframe id="fr" src="./index.html#/rapport/vtest/rtest"></iframe>
+<script>
+const st=document.getElementById('st');
+function say(t,cls){st.textContent=t;st.className=cls||'';}
+const state={vehicles:[{id:'vtest',marque:'Renault',modele:'Modus',annee:'2008',vin:'VF1JP0HF639945624',odo:'194737',
+  reports:[{id:'rtest',date:'27/11/2026',faults:[
+    {code:'DF641',titre:"CIRCUIT DU VOLET D'AIR A L'ADMISSION",gravite:'majeur'},
+    {code:'DF006',titre:'CIRCUIT CAPTEUR VITESSE ROUE AVANT GAUCHE',gravite:'moyen'},
+    {code:'DF002',titre:'CAPTEUR EXTERIEUR GAUCHE',gravite:'mineur'}]}]}],prog:{},settings:{},fixes:{}};
+try{localStorage.setItem('k7atelier.v1',JSON.stringify(state));}catch(e){say('ERREUR stockage: '+e.message,'ko');}
+const fr=document.getElementById('fr');
+function hook(){
+  try{
+    const w=fr.contentWindow;
+    w.addEventListener('error',function(e){say('ERREUR JS dans l application : '+(e.message||'inconnue'),'ko');});
+    w.print=function(){say('OK : window.print() a bien été appelé par le bouton','ok');};
+    const d=w.document;
+    if(d.getElementById('print-area')){say('Page rapport chargée, zone d impression présente. Cliquez sur « Imprimer / PDF ».','');}
+    else{setTimeout(function(){ if(d.getElementById('print-area')) say('Page rapport chargée, zone d impression présente. Cliquez sur « Imprimer / PDF ».','');
+      else say('Zone d impression absente : la page rapport ne s est pas ouverte.','ko'); },800);}
+    const btn=d.getElementById('fx-print');
+    if(!btn){setTimeout(function(){ if(!d.getElementById('fx-print')) say('Bouton Imprimer absent de la page.','ko'); },900);}
+  }catch(e){say('ERREUR test: '+e.message,'ko');}
+}
+fr.addEventListener('load',hook);
+</script></body></html>
