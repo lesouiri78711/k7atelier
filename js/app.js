@@ -524,8 +524,9 @@ function viewRapport(vid,rid){
   h+='<button class="btn" id="fx-save">Enregistrer</button>'+
      '<button class="btn ghost" id="fx-print" style="margin-top:10px">Imprimer / PDF</button>'+
      '<button class="btn ghost" id="fx-back" style="margin-top:10px">Retour au véhicule</button>'+
-     '<div id="print-area"></div>';
+     '';
   app.innerHTML=h;
+  if(!document.getElementById('print-area')){var pa=document.createElement('div');pa.id='print-area';document.body.appendChild(pa);}
   app.querySelectorAll('[data-mode]').forEach(function(btn){
     btn.onclick=function(){
       fxRead(v,r,fx);fx.mode=btn.dataset.mode;
