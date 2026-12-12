@@ -1,4 +1,4 @@
-const CACHE='k7atelier-v2';
+const CACHE='k7atelier-v3';
 const ASSETS=[
  './','./index.html','./css/app.css','./js/app.js','./js/pdf.min.js','./js/pdf.worker.min.js',
  './data/defauts.js','./manifest.json','./icons/icon-192.png','./icons/icon-512.png'
