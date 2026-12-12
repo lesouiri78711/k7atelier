@@ -51,14 +51,17 @@ function build(d){
     rect(M,y-1,5,5);
     var ct=wrap((k.code||'')+'  '+(k.titre||''),10.5,W-M*2-8,true);
     for(var q0=0;q0<ct.length;q0++){text(M+9,y,'F2',10.5,ct[q0],0);y-=13;}
-    y-=3;
+    if(k.module){para('Calculateur : '+k.module,8.2,false,4,10,0.4);}
+    if(k.signif){para('Signification : '+k.signif,8.4,false,4,10.5,0.15);}
+    if(k.symp){para('Symptômes : '+k.symp,8.4,false,4,10.5,0.15);}
+    y-=2;
     if(k.warn){
       need(30);var wl=wrap('Prudence : '+k.warn,8.2,W-M*2-12,false);
       for(var wq=0;wq<wl.length;wq++){need(11);text(M+4,y,'F1',8.2,wl[wq],0.1);y-=10.5;}
       y-=4;
     }
     if(k.steps&&k.steps.length){
-      label('ETAPES A SUIVRE');
+      label('ÉTAPES À SUIVRE');
       for(var s=0;s<k.steps.length;s++){
         var st=k.steps[s];
         need(64);rect(M,y-1.5,7,7);
@@ -71,8 +74,8 @@ function build(d){
         y-=4;
       }
     } else {
-      label('ETAPES A SUIVRE');
-      para('Code sans fiche detaillee : noter ici la procedure lue dans la documentation du constructeur.',8.6,false,0,10.5,0.4);
+      label('ÉTAPES À SUIVRE');
+      para('Code relevé dans le calculateur '+(k.module||'concerne')+' : aucune fiche détaillée pour ce code. Noter ici la procédure lue dans la documentation du constructeur, puis la suivre pas à pas.',8.6,false,0,10.5,0.4);
       for(var bl=0;bl<3;bl++){need(16);rule(M,y,W-M,y,0.3);y-=16;}
       y-=4;
     }
@@ -90,7 +93,7 @@ function build(d){
       }
     }
     var rows=(k.rows||[]).filter(function(r){return r&&r[1]&&r[1]!=='-';});
-    if(rows.length){label('MOYENS ET DELAIS');}
+    if(rows.length){label('MOYENS ET DÉLAIS');}
     for(var r3=0;r3<rows.length;r3++){
       var rr=rows[r3];
       var lab=rr[0]+' : ';var body=rr[1];
@@ -113,12 +116,12 @@ function build(d){
   if(d.checkFinal){need(22);rect(M,y-1.5,8,8);text(M+14,y,'F2',9,d.checkFinal,0);y-=18;}
   if(d.lines){need(24);text(M,y,'F2',8.5,'Notes du réparateur',0.25);y-=14;
     for(var L=0;L<d.lines;L++){need(16);rule(M,y,W-M,y,0.3);y-=16;}}
-  if(d.sign){need(38);y-=10;text(M,y,'F1',9,d.sign,0.2);text(W-M-150,y,'F1',9,'Signature et cachet',0.2);}
+  if(d.sign){need(40);y-=10;text(M,y,'F1',9,d.sign,0.2);text(W-M-170,y,'F2',9,d.by||'Signature et cachet',0);}
   // pieds de page
   var total=pages.length;
   for(var pg=0;pg<total;pg++){
     var old=pages[pg];
-    old.push('BT /F1 7.5 Tf 0.45 g 1 0 0 1 '+M.toFixed(2)+' '+(M-12).toFixed(2)+' Tm ('+pesc(d.foot||'')+') Tj ET');
+    old.push('BT /F1 7.5 Tf 0.45 g 1 0 0 1 '+M.toFixed(2)+' '+(M-12).toFixed(2)+' Tm ('+pesc(d.by||d.foot||'')+') Tj ET');
     old.push('BT /F1 7.5 Tf 0.45 g 1 0 0 1 '+(W-M-42).toFixed(2)+' '+(M-12).toFixed(2)+' Tm ('+pesc('Page '+(pg+1)+' / '+total)+') Tj ET');
   }
   // serialisation
